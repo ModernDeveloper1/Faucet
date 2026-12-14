@@ -17,7 +17,7 @@ h1{font-size:32px;line-height:1.15;margin:0 0 8px}.sub{color:var(--muted)}.intro
 <section class="intro"><h1>Meetings</h1><div class="sub">Meeting status and team RSVP. This is separate from the business-wide leave and attendance register.</div></section>
 <div class="grid">
 <section class="card"><h2>Meeting status</h2><span id="status" class="status">Not set</span>
-<div class="fields"><label>Meeting date<input id="date" type="date"></label><label>Start time<input id="time" type="time"></label></div>
+<div class="fields"><label>Start time<input id="time" type="time"></label></div>
 <div class="actions"><button class="primary" id="open">✓ Meeting is going ahead</button><button class="danger" id="cancel">✕ Cancel meeting</button></div>
 <p class="foot" id="updated">Changes save automatically in this browser.</p></section>
 <section class="card"><h2>Are you attending?</h2><div class="sub">Add your name and choose your response.</div>
@@ -27,9 +27,9 @@ h1{font-size:32px;line-height:1.15;margin:0 0 8px}.sub{color:var(--muted)}.intro
 <p class="foot">Meeting responses are stored in this browser. Shared team-wide syncing requires a connected database.</p>
 </main>
 <script>
-(()=>{const $=id=>document.getElementById(id),KEY='faucet_meetings_v1';const today=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};let s={status:'unset',date:today(),time:'11:30',responses:{},updated:''};try{s={...s,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}$('date').value=s.date;$('time').value=s.time;
+(()=>{const $=id=>document.getElementById(id),KEY='faucet_meetings_v1';let s={status:'unset',time:'11:30',responses:{},updated:''};try{s={...s,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}$('time').value=s.time;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){s.date=$('date').value;s.time=$('time').value;s.updated=new Date().toLocaleString();localStorage.setItem(KEY,JSON.stringify(s));render()}
+function save(){s.time=$('time').value;s.updated=new Date().toLocaleString();localStorage.setItem(KEY,JSON.stringify(s));render()}
 function render(){$('status').textContent=s.status==='open'?'Open':s.status==='cancelled'?'Cancelled':'Not set';$('status').className='status '+(s.status==='open'?'open':s.status==='cancelled'?'cancelled':'');let entries=Object.entries(s.responses||{});$('count').textContent=entries.length+' response'+(entries.length===1?'':'s');$('list').innerHTML=entries.length?entries.map(([n,y])=>'<div class="response"><strong>'+esc(n)+'</strong><span class="'+(y?'yes':'no')+'">'+(y?'Attending':'Can’t attend')+'</span></div>').join(''):'<p class="muted">No responses yet.</p>';$('updated').textContent=s.updated?'Last updated '+s.updated:'Changes save automatically in this browser.'}
-$('date').onchange=save;$('time').onchange=save;$('open').onclick=()=>{s.status='open';save()};$('cancel').onclick=()=>{s.status='cancelled';save()};function respond(v){let n=$('name').value.trim();if(!n){alert('Enter your name first.');return}s.responses[n]=v;$('name').value='';save()}$('yes').onclick=()=>respond(true);$('no').onclick=()=>respond(false);render()})();
+$('time').onchange=save;$('open').onclick=()=>{s.status='open';save()};$('cancel').onclick=()=>{s.status='cancelled';save()};function respond(v){let n=$('name').value.trim();if(!n){alert('Enter your name first.');return}s.responses[n]=v;$('name').value='';save()}$('yes').onclick=()=>respond(true);$('no').onclick=()=>respond(false);render()})();
 </script></body></html>
