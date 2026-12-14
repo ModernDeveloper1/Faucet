@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faucet · Meetings</title>
+<style>
+:root{color-scheme:dark;--bg:#17162a;--panel:#211f3a;--line:#343151;--ink:#f2f2f8;--muted:#a4a2bd;--purple:#8274ed;--green:#22a565;--red:#f2637a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:1050px;margin:auto;padding:30px 22px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#7566e8,#40366f);display:grid;place-items:center;font-weight:900;font-size:20px}.brand strong{font-size:20px}.brand small{display:block;color:var(--muted);font-size:12px}
+h1{font-size:32px;line-height:1.15;margin:0 0 8px}.sub{color:var(--muted)}.intro{margin-bottom:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.card h2{font-size:18px;margin:0 0 16px}.status{display:inline-flex;padding:5px 11px;border-radius:99px;background:#383451;color:var(--muted);font-size:12px;font-weight:800}.status.open{background:#163d31;color:#6ee7a8}.status.cancelled{background:#482b38;color:#ff9bac}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}label{display:block;color:var(--muted);font-size:12px;font-weight:700}input{width:100%;margin-top:6px;padding:12px 13px;background:#17162a;color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit}button{border:1px solid var(--line);border-radius:10px;padding:11px 15px;background:#302d50;color:var(--ink);font-weight:750;cursor:pointer}button:hover{filter:brightness(1.15)}button.primary{background:var(--purple);border-color:var(--purple);color:white}button.danger{background:#482b38;color:#ffbac5}.actions{display:flex;gap:9px;flex-wrap:wrap}.response{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.response:first-child{margin-top:10px}.yes{color:#6ee7a8;font-weight:700}.no{color:#ff9bac;font-weight:700}.muted{color:var(--muted)}.rsvp{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.rsvp input{max-width:250px}.foot{font-size:12px;color:var(--muted);margin-top:18px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.app{padding:22px 15px}.fields{grid-template-columns:1fr}h1{font-size:28px}}
+</style></head>
+<body><main class="app">
+<header class="brand"><div class="mark">F</div><div><strong>Faucet</strong><small>Daily operations</small></div></header>
+<section class="intro"><h1>Meetings</h1><div class="sub">Meeting status and team RSVP. This is separate from the business-wide leave and attendance register.</div></section>
+<div class="grid">
+<section class="card"><h2>Meeting status</h2><span id="status" class="status">Not set</span>
+<div class="fields"><label>Meeting date<input id="date" type="date"></label><label>Start time<input id="time" type="time"></label></div>
+<div class="actions"><button class="primary" id="open">✓ Meeting is going ahead</button><button class="danger" id="cancel">✕ Cancel meeting</button></div>
+<p class="foot" id="updated">Changes save automatically in this browser.</p></section>
+<section class="card"><h2>Are you attending?</h2><div class="sub">Add your name and choose your response.</div>
+<div class="rsvp"><input id="name" placeholder="Your name" autocomplete="name"><button class="primary" id="yes">I'm attending</button><button id="no">Can't attend</button></div>
+<div class="response"><strong>Team responses</strong><span class="muted" id="count">0 responses</span></div><div id="list"><p class="muted">No responses yet.</p></div></section>
+</div>
+<p class="foot">Meeting responses are stored in this browser. Shared team-wide syncing requires a connected database.</p>
+</main>
+<script>
+(()=>{const $=id=>document.getElementById(id),KEY='faucet_meetings_v1';const today=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};let s={status:'unset',date:today(),time:'11:30',responses:{},updated:''};try{s={...s,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}$('date').value=s.date;$('time').value=s.time;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){s.date=$('date').value;s.time=$('time').value;s.updated=new Date().toLocaleString();localStorage.setItem(KEY,JSON.stringify(s));render()}
+function render(){$('status').textContent=s.status==='open'?'Open':s.status==='cancelled'?'Cancelled':'Not set';$('status').className='status '+(s.status==='open'?'open':s.status==='cancelled'?'cancelled':'');let entries=Object.entries(s.responses||{});$('count').textContent=entries.length+' response'+(entries.length===1?'':'s');$('list').innerHTML=entries.length?entries.map(([n,y])=>'<div class="response"><strong>'+esc(n)+'</strong><span class="'+(y?'yes':'no')+'">'+(y?'Attending':'Can’t attend')+'</span></div>').join(''):'<p class="muted">No responses yet.</p>';$('updated').textContent=s.updated?'Last updated '+s.updated:'Changes save automatically in this browser.'}
+$('date').onchange=save;$('time').onchange=save;$('open').onclick=()=>{s.status='open';save()};$('cancel').onclick=()=>{s.status='cancelled';save()};function respond(v){let n=$('name').value.trim();if(!n){alert('Enter your name first.');return}s.responses[n]=v;$('name').value='';save()}$('yes').onclick=()=>respond(true);$('no').onclick=()=>respond(false);render()})();
+</script></body></html>
